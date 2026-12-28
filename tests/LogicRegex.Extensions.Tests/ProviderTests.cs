@@ -33,7 +33,10 @@ public sealed class ProviderTests
         Assert.Single(services.GetServices<IExtensionConfigProvider>().OfType<LogicRegexExtension>());
 
         var registry = services.GetRequiredService<ServiceOperationsProvider>();
+        Assert.True(registry.ContainsService("logicRegex"));
+        Assert.True(registry.ContainsServiceOperation("logicRegex", Action));
         var action = registry.GetServiceOperationUsingOperationId(ServiceId, Action, expandManifest: true);
+        Assert.NotNull(action);
         Assert.Equal(Action, action.Name);
         Assert.NotNull(action.Properties.Manifest);
         var registered = registry.LoadServiceOperationsProvider(ServiceId);
