@@ -17,7 +17,7 @@ Configure patterns from a trusted workflow definition. Treat filenames and metad
 
 ## Where to start
 
-- [See a working reference and the proposed folder layout](docs/registration.md). Follow one action from host startup through the local designer to the workflow.
+- [View the proposed LogicRegex project structure](docs/registration.md).
 - [Read the action contracts and test cases](docs/contracts.md).
 - [Contribute](CONTRIBUTING.md) or [report a security issue](SECURITY.md). [Agent instructions](AGENTS.md) link to the repository skills.
 
@@ -27,4 +27,4 @@ Run the repository checks with Python 3.10+ from the root.
 python3 -m unittest discover -s tests/foundation -v
 ```
 
-These checks cover the project conventions and package policy. An additional disposable .NET SDK probe runs when `dotnet` is installed. A successful probe only demonstrates the build rules. Actual provider discovery and workflow execution require the separate host checks above.
+These checks cover the project conventions and package policy. An additional disposable .NET SDK probe runs when `dotnet` is installed. A successful probe only demonstrates the build rules. Verify provider discovery and workflow execution separately in a Logic Apps Standard host.

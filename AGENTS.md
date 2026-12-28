@@ -16,7 +16,7 @@ For every change, apply [testing-quality](.agents/skills/testing-quality/SKILL.m
 
 ## Review expectations
 
-1. Read [the contract](docs/contracts.md) and [registration plan](docs/registration.md) for product changes. Identify the behavior and failure mode before editing.
+1. Read [the contract](docs/contracts.md) and [proposed project structure](docs/registration.md) for product changes. Identify the behavior and failure mode before editing.
 2. Keep changes focused. Use only synthetic examples. Never commit credentials, callback URLs, production workflows, run history or internal data.
 3. Run the [relevant checks](CONTRIBUTING.md). Report commands, results, skipped checks, residual risks and the files that establish the behavior. Distinguish a unit test, a package inspection, a local workflow run and an Azure run.
 4. Open a PR against `main`. Keep versions on `0.x.y` with minor and patch increments only. Keep merging, tagging, publishing and Azure deployment separate from preparing a PR. Perform those operations only when requested.
