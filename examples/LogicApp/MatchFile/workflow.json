@@ -19,7 +19,7 @@
             "inputs": {
               "parameters": {
                 "text": "@triggerBody()?['text']",
-                "pattern": "^REPORT_[0-9]{8}\\.csv$",
+                "pattern": "^REPORT_[0-9]{8}\\.csv\\z",
                 "caseSensitive": true
               },
               "serviceProviderConfiguration": {

@@ -79,7 +79,7 @@ public sealed partial class LogicRegexServiceOperationsProvider : IServiceOperat
             }
             return new ServiceOperationResponse(new JObject { ["isMatch"] = match }, HttpStatusCode.OK);
         }
-        catch (RegexParseException)
+        catch (ArgumentException)
         {
             return Failure("InvalidPattern", "Correct the regular expression syntax.");
         }
