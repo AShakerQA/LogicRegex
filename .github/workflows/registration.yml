@@ -21,6 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build example and inspect startup registration
+        id: build
         run: |
           dotnet --version
           Copy-Item examples/LogicApp/local.settings.example.json examples/LogicApp/local.settings.json
@@ -35,6 +36,8 @@ jobs:
       - name: Test the provider, action manifest and matching
         run: dotnet test tests/LogicRegex.Extensions.Tests --verbosity quiet --logger "console;verbosity=normal"
       - name: Install verified local runtime tools
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        id: tools
         run: |
           $archive = "$env:RUNNER_TEMP/func.zip"
           $uri = "https://github.com/Azure/azure-functions-core-tools/releases/download/4.17.0/Azure.Functions.Cli.win-x64.4.17.0.zip"
@@ -51,5 +54,6 @@ jobs:
             npm install --prefix "$env:RUNNER_TEMP/emulator" --ignore-scripts --no-fund --no-audit azurite@3.35.0
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
-      - name: Verify local designer metadata and live workflow after cold starts
+      - name: Verify local runtime catalog and live workflow after cold starts
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: ./scripts/test-local-host.ps1
