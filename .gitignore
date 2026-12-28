@@ -1,0 +1,32 @@
+# .NET and local development
+[Bb]in/
+[Oo]bj/
+.bin/
+artifacts/
+TestResults/
+*.nupkg
+*.snupkg
+*.binlog
+*.user
+*.suo
+.vs/
+.idea/
+.DS_Store
+__pycache__/
+*.py[cod]
+
+# Local runtime state and credentials
+local.settings.json
+*.publishsettings
+*.pubxml
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+*.log
+.azurite/
+__azurite_db_*
+__blobstorage__/
+__queuestorage__/
