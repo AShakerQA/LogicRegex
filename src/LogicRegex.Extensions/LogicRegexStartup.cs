@@ -1,0 +1,33 @@
+using LogicRegex.Extensions;
+using Microsoft.Azure.WebJobs;
+using Microsoft.Azure.WebJobs.Description;
+using Microsoft.Azure.WebJobs.Host.Config;
+using Microsoft.Azure.WebJobs.Hosting;
+using Microsoft.Azure.Workflows.ServiceProviders.Abstractions;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+[assembly: WebJobsStartup(typeof(LogicRegexStartup))]
+
+namespace LogicRegex.Extensions;
+
+public sealed class LogicRegexStartup : IWebJobsStartup
+{
+    public void Configure(IWebJobsBuilder builder)
+    {
+        builder.Services.TryAddSingleton<LogicRegexServiceOperationsProvider>();
+        builder.AddExtension<LogicRegexExtension>();
+    }
+}
+
+[Extension("LogicRegex", configurationSection: "LogicRegex")]
+public sealed class LogicRegexExtension : IExtensionConfigProvider
+{
+    public LogicRegexExtension(ServiceOperationsProvider registry, LogicRegexServiceOperationsProvider provider)
+    {
+        registry.RegisterService(LogicRegexServiceOperationsProvider.ServiceName,
+            LogicRegexServiceOperationsProvider.ServiceId, provider);
+    }
+
+    // An action-only provider has no trigger bindings to initialise.
+    public void Initialize(ExtensionConfigContext context) { }
+}

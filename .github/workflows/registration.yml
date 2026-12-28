@@ -1,0 +1,55 @@
+name: Registration
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  local-host:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      FUNCTIONS_CORE_TOOLS_TELEMETRY_OPTOUT: '1'
+      NUGET_PACKAGES: D:\nuget
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build example and inspect startup registration
+        run: |
+          dotnet --version
+          Copy-Item examples/LogicApp/local.settings.example.json examples/LogicApp/local.settings.json
+          dotnet build examples/LogicApp/LogicApp.csproj --verbosity quiet
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $output = "examples/LogicApp/bin/Debug/net10.0"
+          $metadata = Get-Content "$output/bin/extensions.json" -Raw | ConvertFrom-Json
+          if (-not ($metadata.extensions.typeName -match 'LogicRegex\.Extensions\.LogicRegexStartup,')) {
+            throw "LogicRegex startup is missing from the generated extension metadata."
+          }
+          Write-Host "Confirmed startup registration in bin/extensions.json."
+      - name: Test the provider, action manifest and matching
+        run: dotnet test tests/LogicRegex.Extensions.Tests --verbosity quiet --logger "console;verbosity=normal"
+      - name: Install verified local runtime tools
+        run: |
+          $archive = "$env:RUNNER_TEMP/func.zip"
+          $uri = "https://github.com/Azure/azure-functions-core-tools/releases/download/4.17.0/Azure.Functions.Cli.win-x64.4.17.0.zip"
+          Invoke-WebRequest -Uri $uri -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne 'ef359eabe676d72544d3a729949697266f4fc63a9fd5681093eb09199c9f339b') {
+            throw "Unexpected Core Tools checksum."
+          }
+          $tools = New-Item -ItemType Directory "$env:RUNNER_TEMP/core-tools"
+          tar.exe -xf $archive -C $tools.FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $tools.FullName | Out-File $env:GITHUB_PATH -Append
+          $emulator = "$env:ProgramFiles\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\Extensions\Microsoft\Azure Storage Emulator\azurite.exe"
+          if (-not (Test-Path $emulator)) {
+            npm install --prefix "$env:RUNNER_TEMP/emulator" --ignore-scripts --no-fund --no-audit azurite@3.35.0
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Verify local designer metadata and live workflow after cold starts
+        run: ./scripts/test-local-host.ps1
