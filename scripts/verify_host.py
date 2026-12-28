@@ -72,7 +72,7 @@ def callback_path(port):
     return url.path + ("?" + url.query if url.query else "")
 
 
-def verify(port, wait, absent):
+def verify(port, wait, absent, *, catalog_only=False):
     providers = wait_for_catalog(port, wait)
     found = any(str(p.get("id", "")).lower() == PROVIDER.lower() for p in providers)
     if absent:
@@ -85,13 +85,16 @@ def verify(port, wait, absent):
     require(status == 200, f"Operation discovery returned HTTP {status}.")
     operation = json.loads(data)
     require(operation["name"] == "matchRegex", "Wrong operation in catalog.")
-    manifest = operation["properties"]["manifest"]
+    manifest = operation["properties"].get("manifest")
+    require(isinstance(manifest, dict), "Operation found but its expanded manifest is missing.")
     fields = manifest["inputs"]["properties"]
     for name, kind in (("text", "string"), ("pattern", "string"), ("caseSensitive", "boolean")):
         require(fields[name]["type"] == kind, f"Unexpected input type for {name}.")
     output = manifest["outputs"]["properties"]["body"]["properties"]["isMatch"]
     require(output["type"] == "boolean", "Expected a boolean body.isMatch.")
     print("LogicRegex provider and matchRegex manifest verified.")
+    if catalog_only:
+        return
     path = callback_path(port)
     for label, body, expected, result in (
         ("match", {"text": "REPORT_20261228.csv"}, 200, {"isMatch": True}),
@@ -106,16 +109,26 @@ def verify(port, wait, absent):
         print(f"Verified {label} (HTTP {status}).")
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=7071)
+    ports = parser.add_mutually_exclusive_group()
+    ports.add_argument("--port", type=int, default=7071, help="Runtime port for workflow tests (default 7071)")
+    ports.add_argument("--designer-port", type=int, help="Check only the VS Code design-time catalog and manifest using GET")
     parser.add_argument("--wait-seconds", type=int, default=60)
     parser.add_argument("--expect-absent", action="store_true", help="Check a clean control host only.")
-    args = parser.parse_args()
-    if not 1 <= args.port <= 65535 or not 1 <= args.wait_seconds <= 600:
+    args = parser.parse_args(argv)
+    designer = args.designer_port is not None
+    port = args.designer_port if designer else args.port
+    if not 1 <= port <= 65535 or not 1 <= args.wait_seconds <= 600:
         parser.error("Use a port in 1..65535 and a wait in 1..600 seconds.")
     try:
-        verify(args.port, args.wait_seconds, args.expect_absent)
+        if designer:
+            print(f"Checking design-time metadata on 127.0.0.1:{port} (GET only).")
+        verify(port, args.wait_seconds, args.expect_absent, catalog_only=designer)
     except (HTTPException, OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
         # Exceptions can contain the signed callback URL or raw run data.
         raise SystemExit("Local host request failed or returned an unexpected response.") from None
+
+
+if __name__ == "__main__":
+    main()

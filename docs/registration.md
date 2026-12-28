@@ -1,4 +1,4 @@
-# Proposed LogicRegex project structure
+# LogicRegex project structure
 
 ```text
 LogicRegex/
@@ -11,12 +11,17 @@ LogicRegex/
 │   ├── LogicApp.csproj
 │   ├── connections.json
 │   ├── host.json
-│   └── FilterFiles/
+│   ├── local.settings.example.json
+│   └── MatchFile/
 │       └── workflow.json
 ├── scripts/
-│   └── check_package.py
+│   ├── azurite.py
+│   ├── check_package.py
+│   ├── test-local-host.ps1
+│   └── verify_host.py
 ├── src/LogicRegex.Extensions/
 │   ├── LogicRegex.Extensions.csproj
+│   ├── Designer.cs
 │   ├── LogicRegexStartup.cs
 │   ├── LogicRegexServiceOperationsProvider.cs
 │   └── Core/
@@ -27,6 +32,7 @@ LogicRegex/
 ├── CONTRIBUTING.md
 ├── Directory.Build.props
 ├── Directory.Build.targets
+├── global.json
 ├── README.md
 └── SECURITY.md
 ```
