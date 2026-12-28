@@ -3,5 +3,9 @@
     <VersionPrefix>0.1.0</VersionPrefix>
     <IsPackable>false</IsPackable>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <!-- ICU4N normally adds a package at compile time, too late for the IDE restore graph.
+         Declare the same private resource package in each project before restore. -->
+    <IncludeICU4NResources>false</IncludeICU4NResources>
+    <ICU4NResourcesVersion>60.1.0-alpha.402</ICU4NResourcesVersion>
   </PropertyGroup>
 </Project>

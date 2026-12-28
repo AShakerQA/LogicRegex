@@ -26,7 +26,9 @@ jobs:
           dotnet --version
           python scripts/azurite.py 11001
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          dotnet build examples/LogicApp/LogicApp.csproj --verbosity quiet
+          dotnet restore examples/LogicApp/LogicApp.csproj --verbosity quiet
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet build examples/LogicApp/LogicApp.csproj --no-restore --verbosity quiet
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $output = "examples/LogicApp/bin/Debug/net10.0"
           $metadata = Get-Content "$output/bin/extensions.json" -Raw | ConvertFrom-Json
@@ -36,6 +38,20 @@ jobs:
           Write-Host "Confirmed startup registration in bin/extensions.json."
       - name: Test the provider, action manifest and matching
         run: dotnet test tests/LogicRegex.Extensions.Tests --verbosity quiet --logger "console;verbosity=normal"
+      - name: Check restored packages for design-time builds
+        run: |
+          $projects = Get-Item examples/LogicApp/*.csproj,src/LogicRegex.Extensions/*.csproj,tests/LogicRegex.Extensions.Tests/*.csproj
+          foreach ($project in $projects) {
+            $data = dotnet msbuild $project.FullName -nologo -clp:ErrorsOnly -t:ResolvePackageDependenciesDesignTime -p:DesignTimeBuild=true -getItem:PackageReference,_PackageDependenciesDesignTime
+            if ($LASTEXITCODE) { throw "Design-time resolution failed for $project." }
+            $items = ($data | Out-String | ConvertFrom-Json).Items
+            $declared = @($items.PackageReference | Where-Object Identity -eq 'ICU4N.Resources')
+            $resolved = @($items._PackageDependenciesDesignTime | Where-Object Name -eq 'ICU4N.Resources')
+            if ($declared.Count -ne 1 -or $resolved.Count -ne 1 -or $declared[0].Version -ne $resolved[0].Version) {
+              throw "Expected one matching ICU4N.Resources reference in the restore graph for $project."
+            }
+            Write-Host "$($project.Name) resolved ICU4N.Resources $($resolved[0].Version) at design time."
+          }
       - name: Install verified local runtime tools
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         id: tools

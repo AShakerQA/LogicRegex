@@ -5,6 +5,7 @@
     <EnableProjectDataOnBuild>false</EnableProjectDataOnBuild>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="ICU4N.Resources" Version="$(ICU4NResourcesVersion)" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NET.Sdk.Functions" Version="4.6.0" />
     <PackageReference Include="Microsoft.Azure.Workflows.WebJobs.Extension" Version="1.194.31" />
     <ProjectReference Include="../../src/LogicRegex.Extensions/LogicRegex.Extensions.csproj" />
