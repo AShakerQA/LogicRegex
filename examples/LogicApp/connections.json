@@ -4,7 +4,7 @@
       "displayName": "LogicRegex",
       "parameterSetName": "connectionString",
       "parameterValues": { "maxTextLength": "65536" },
-      "serviceProvider": { "id": "/serviceProviders/LogicRegex" }
+      "serviceProvider": { "id": "/serviceProviders/logicRegex" }
     }
   },
   "managedApiConnections": {}

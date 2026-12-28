@@ -15,7 +15,7 @@ namespace LogicRegex.Extensions.Tests;
 
 public sealed class ProviderTests
 {
-    private const string ServiceId = "/serviceProviders/LogicRegex";
+    private const string ServiceId = "/serviceProviders/logicRegex";
     private const string Action = "matchRegex";
     private readonly LogicRegexServiceOperationsProvider provider = new();
 
@@ -33,8 +33,9 @@ public sealed class ProviderTests
         Assert.Single(services.GetServices<IExtensionConfigProvider>().OfType<LogicRegexExtension>());
 
         var registry = services.GetRequiredService<ServiceOperationsProvider>();
-        Assert.True(registry.ContainsService("LogicRegex"));
-        Assert.True(registry.ContainsServiceOperation("LogicRegex", Action));
+        var action = registry.GetServiceOperationUsingOperationId(ServiceId, Action, expandManifest: true);
+        Assert.Equal(Action, action.Name);
+        Assert.NotNull(action.Properties.Manifest);
         var registered = registry.LoadServiceOperationsProvider(ServiceId);
         Assert.IsType<LogicRegexServiceOperationsProvider>(registered);
         using var response = await registered.InvokeOperation(Action, Limit(100), Request("report.csv", @"\.csv\z"));
@@ -47,7 +48,8 @@ public sealed class ProviderTests
     {
         var service = provider.GetService();
         Assert.Equal(ServiceId, service.Id);
-        Assert.Equal("LogicRegex", service.Name);
+        Assert.Equal("logicRegex", service.Name);
+        Assert.Equal("LogicRegex", service.Properties.DisplayName);
         Assert.Equal(new[] { ApiCapability.Actions }, service.Properties.Capabilities);
         var connection = Assert.IsType<ConnectionParameters>(service.Properties.ConnectionParameters);
         Assert.Null(connection.ConnectionString);

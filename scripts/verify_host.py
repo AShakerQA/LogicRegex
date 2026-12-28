@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 BASE = "/runtime/webhooks/workflow/api/management"
 VERSION = "?api-version=2018-11-01"
-PROVIDER = "/serviceProviders/LogicRegex"
+PROVIDER = "/serviceProviders/logicRegex"
 MAX_BYTES = 16 * 1024 * 1024
 
 
@@ -80,7 +80,7 @@ def verify(port, wait, absent):
         print("Control host catalog available. LogicRegex absent.")
         return
     require(found, "LogicRegex missing from the local provider catalog.")
-    route = BASE + "/operationGroups/LogicRegex/operations/matchRegex" + VERSION
+    route = BASE + "/operationGroups/logicRegex/operations/matchRegex" + VERSION
     status, data = request(port, route + "&%24expand=properties%2Fmanifest")
     require(status == 200, f"Operation discovery returned HTTP {status}.")
     operation = json.loads(data)

@@ -27,7 +27,7 @@ public sealed partial class LogicRegexServiceOperationsProvider
         Type = DesignerApiType.ServiceProvider,
         Properties = new ServiceOperationApiProperties
         {
-            DisplayName = ServiceName,
+            DisplayName = "LogicRegex",
             Description = "Match text using regular expressions in the workflow host.",
             Capabilities = [ApiCapability.Actions],
             BrandColor = Purple,

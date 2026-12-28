@@ -19,7 +19,7 @@ public sealed class LogicRegexStartup : IWebJobsStartup
     }
 }
 
-[Extension("LogicRegex", configurationSection: "LogicRegex")]
+[Extension("LogicRegexServiceProvider", configurationSection: "LogicRegexServiceProvider")]
 public sealed class LogicRegexExtension : IExtensionConfigProvider
 {
     public LogicRegexExtension(ServiceOperationsProvider registry, LogicRegexServiceOperationsProvider provider)

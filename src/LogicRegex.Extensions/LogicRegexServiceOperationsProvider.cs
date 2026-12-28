@@ -12,7 +12,7 @@ namespace LogicRegex.Extensions;
 [ServiceOperationsProvider(Id = ServiceId, Name = ServiceName)]
 public sealed partial class LogicRegexServiceOperationsProvider : IServiceOperationsProvider
 {
-    public const string ServiceName = "LogicRegex";
+    public const string ServiceName = "logicRegex";
     public const string ServiceId = "/serviceProviders/" + ServiceName;
     public const string MatchOperation = "matchRegex";
     private const string LimitKey = "maxTextLength";
