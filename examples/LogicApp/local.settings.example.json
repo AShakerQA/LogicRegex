@@ -1,6 +1,7 @@
 {
   "IsEncrypted": false,
   "Values": {
+    "APP_KIND": "workflowApp",
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
     "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated"
   }

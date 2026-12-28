@@ -4,7 +4,7 @@ $root = Join-Path $PSScriptRoot '..'
 $output = Join-Path $root 'examples/LogicApp/bin/Debug/net10.0'
 $temp = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'logicregex-smoke')
 $emulator = "$env:ProgramFiles\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\Extensions\Microsoft\Azure Storage Emulator\azurite.exe"
-$arguments = @('--silent', '--disableTelemetry')
+$arguments = @('--silent', '--disableTelemetry', '--queuePort', '11001')
 if (-not (Test-Path $emulator)) {
     $emulator = 'node.exe'
     $arguments = @("$env:RUNNER_TEMP/emulator/node_modules/azurite/dist/src/azurite.js") + $arguments
@@ -13,7 +13,7 @@ $storage = Start-Process -FilePath $emulator -ArgumentList $arguments -WorkingDi
 try {
     for ($i = 0; $i -lt 30; $i++) {
         if ($storage.HasExited) { throw "The local storage emulator stopped." }
-        if (@(Get-NetTCPConnection -State Listen -LocalPort 10000,10001,10002 -ErrorAction SilentlyContinue).Count -ge 3) { break }
+        if (@(Get-NetTCPConnection -State Listen -LocalPort 10000,11001,10002 -ErrorAction SilentlyContinue).Count -ge 3) { break }
         Start-Sleep -Seconds 1
     }
     func.exe --version

@@ -24,7 +24,8 @@ jobs:
         id: build
         run: |
           dotnet --version
-          Copy-Item examples/LogicApp/local.settings.example.json examples/LogicApp/local.settings.json
+          python scripts/azurite.py 11001
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           dotnet build examples/LogicApp/LogicApp.csproj --verbosity quiet
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $output = "examples/LogicApp/bin/Debug/net10.0"
