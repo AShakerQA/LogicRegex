@@ -7,13 +7,13 @@ import zipfile
 from scripts.check_package import PACKAGE, VERSION, check_package, project_version
 
 
-def fixture(*, package_id=PACKAGE, version=None, extra=None, assembly=b"fixture"):
+def fixture(*, package_id=PACKAGE, version=None, extra=None, assembly=b"fixture", properties="nuget"):
     version = project_version() if version is None else version
     buf = BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         z.writestr("_rels/.rels", "")
         z.writestr("[Content_Types].xml", "")
-        z.writestr("package/services/metadata/core-properties/" + "a" * 32 + ".psmdcp", "")
+        z.writestr("package/services/metadata/core-properties/" + properties + ".psmdcp", "")
         z.writestr(f"{PACKAGE}.nuspec", f"""
             <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
               <metadata><id>{package_id}</id><version>{version}</version></metadata>
@@ -34,6 +34,14 @@ class PackageTests(unittest.TestCase):
 
     def test_expected_contents(self):
         check_package(fixture(), "net10.0")
+        check_package(fixture(properties="a" * 32), "net10.0")
+
+    def test_reject_unrecognized_or_duplicate_core_properties(self):
+        with self.assertRaises(ValueError):
+            check_package(fixture(properties="extra"), "net10.0")
+        extra = "package/services/metadata/core-properties/" + "b" * 32 + ".psmdcp"
+        with self.assertRaises(ValueError):
+            check_package(fixture(extra=extra), "net10.0")
 
     def test_reject_unreviewed_files(self):
         for item in ("AGENTS.md", ".agents/skills/demo/SKILL.md", "local.settings.json",
