@@ -75,7 +75,7 @@ public sealed partial class LogicRegexServiceOperationsProvider
                 IconUri = Icon
             }
         };
-        yield return expandManifest ? match.CloneWithManifest(MatchManifest(service)) : match;
+        return new[] { expandManifest ? match.CloneWithManifest(MatchManifest(service)) : match };
     }
 
     private static ServiceOperationManifest MatchManifest(ServiceOperationApi service) => new()

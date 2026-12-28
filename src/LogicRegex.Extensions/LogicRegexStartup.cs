@@ -24,8 +24,10 @@ public sealed class LogicRegexExtension : IExtensionConfigProvider
 {
     public LogicRegexExtension(ServiceOperationsProvider registry, LogicRegexServiceOperationsProvider provider)
     {
-        registry.RegisterService(LogicRegexServiceOperationsProvider.ServiceName,
-            LogicRegexServiceOperationsProvider.ServiceId, provider);
+        registry.RegisterService(
+            serviceName: LogicRegexServiceOperationsProvider.ServiceName,
+            serviceOperationsProviderId: LogicRegexServiceOperationsProvider.ServiceId,
+            serviceOperationsProviderInstance: provider);
     }
 
     // An action-only provider has no trigger bindings to initialise.
