@@ -19,12 +19,14 @@ def project_version():
     return version
 
 
-def check_package(path, tfm):
+def check_package(path, tfm, *, preview=False):
     if not re.fullmatch(r"net[0-9]+\.[0-9]+", tfm):
         raise ValueError("Expected a single .NET target such as net10.0")
     manifest = f"{PACKAGE}.nuspec"
     assembly = f"lib/{tfm}/{PACKAGE}.dll"
     required = {manifest, assembly, "_rels/.rels", "[Content_Types].xml"}
+    if preview:
+        required.update({"LICENSE", "README.md"})
     allowed = required | {"README.md", "LICENSE"}
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
@@ -44,7 +46,20 @@ def check_package(path, tfm):
         metadata = package.findall("{*}metadata")
         if package.tag.split("}")[-1] != "package" or len(metadata) != 1:
             raise ValueError("Expected one package metadata element")
-        for key, expected in (("id", PACKAGE), ("version", project_version())):
+        expected_fields = {"id": PACKAGE, "version": project_version()}
+        if preview:
+            expected_fields.update(version=project_version() + "-preview.1", license="MIT",
+                                   readme="README.md", authors="AShakerQA")
+            for asset, source in (("LICENSE", "LICENSE"), ("README.md", "docs/package.md")):
+                if archive.read(asset) != (ROOT / source).read_bytes():
+                    raise ValueError("Unexpected documentation content")
+            dependencies = metadata[0].findall("{*}dependencies/{*}group/{*}dependency")
+            project = ET.parse(ROOT / "src" / PACKAGE / f"{PACKAGE}.csproj")
+            refs = {r.get("Include"): r.get("Version") for r in project.findall(".//PackageReference")
+                    if r.get("PrivateAssets") != "all"}
+            if len(dependencies) != len(refs) or {d.get("id"): d.get("version") for d in dependencies} != refs:
+                raise ValueError("Unexpected package dependencies")
+        for key, expected in expected_fields.items():
             fields = metadata[0].findall("{*}" + key)
             if len(fields) != 1 or fields[0].text != expected:
                 raise ValueError(f"Unexpected package {key}")
@@ -54,9 +69,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path)
     parser.add_argument("--tfm", required=True)
+    parser.add_argument("--preview", action="store_true")
     args = parser.parse_args()
     try:
-        check_package(args.package, args.tfm)
+        check_package(args.package, args.tfm, preview=args.preview)
     except (OSError, ValueError, ET.ParseError, zipfile.BadZipFile) as exc:
         parser.error(str(exc))
-    print(f"Verified {PACKAGE} {project_version()} package layout for {args.tfm}")
+    print(f"Verified {PACKAGE} package layout for {args.tfm}")

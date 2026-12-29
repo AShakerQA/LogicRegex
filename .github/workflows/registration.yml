@@ -11,7 +11,7 @@ permissions:
 jobs:
   local-host:
     runs-on: windows-2025
-    timeout-minutes: 18
+    timeout-minutes: 35
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       FUNCTIONS_CORE_TOOLS_TELEMETRY_OPTOUT: '1'
@@ -74,3 +74,5 @@ jobs:
       - name: Verify local runtime catalog and live workflow after cold starts
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: ./scripts/test-local-host.ps1
+      - name: Pack and verify a clean preview consumer across cold starts
+        run: ./scripts/test-preview.ps1

@@ -1,11 +1,26 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1900;NU1903;NU1904</WarningsAsErrors>
+    <IsPackable>true</IsPackable>
+    <PackageId>LogicRegex.Extensions</PackageId>
+    <PackageVersion>$(VersionPrefix)-preview.1</PackageVersion>
+    <Authors>AShakerQA</Authors>
+    <Description>Match strings with bounded .NET regular expressions in Azure Logic Apps Standard.</Description>
+    <PackageTags>azure;logicapps;standard;regex</PackageTags>
+    <RepositoryUrl>https://github.com/AShakerQA/LogicRegex</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../../docs/package.md" Pack="true" PackagePath="README.md" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <PackageReference Include="ICU4N.Resources" Version="$(ICU4NResourcesVersion)" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Azure.Workflows.WebJobs.Extension" Version="1.194.31" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.13" />
@@ -15,12 +30,15 @@
   <ItemGroup>
     <PackageReference Include="AngleSharp" Version="1.5.1" />
     <PackageReference Include="MessagePack" Version="2.5.303" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.13" />
     <PackageReference Include="Microsoft.SemanticKernel.Core" Version="1.71.0" />
     <PackageReference Include="MimeKit" Version="4.15.1" />
     <PackageReference Include="SSH.NET" Version="2026.0.0" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
     <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.13" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>

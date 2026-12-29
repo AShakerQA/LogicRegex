@@ -1,21 +1,32 @@
 # LogicRegex
 
-A custom built-in connector in development for Azure Logic Apps Standard. The goal is to match strings and filter lists of file metadata in the workflow host using .NET regular expressions. No external matching service or file downloads are needed.
+LogicRegex adds **Match regular expression** to the Azure Logic Apps Standard designer. Check a filename or other string inside the workflow host, then use **Is match** in a Condition. The action uses .NET regular expressions and requires no external matching service.
 
-**Development version 0.1.0** is unreleased. The [MatchFile sample](examples/LogicApp/MatchFile/workflow.json) references the connector project directly. Designer support is under test.
+**Preview · 0.1.0-preview.1 (unreleased)** · [Sample workflow](examples/LogicApp/MatchFile/workflow.json) · [Package and deployment guide](docs/preview.md)
 
-## What a workflow will do
+## Find the action
 
-List files on SFTP, filter the list by its filename field, then pass each matched object to the existing file transfer actions. For example, `^REPORT_[0-9]{8}\.csv$` selects `REPORT_20261228.csv` and skips `REPORT_20261228.txt`. The digits encode a naming convention, with no calendar validation.
+Once the connector is registered, choose **Add an action**, search for `logicregex` and select **Match regular expression** under **LogicRegex**.
 
-| Action | Result |
-| --- | --- |
-| `matchRegex` | A boolean `isMatch` for a single string |
-| `filterArray` (planned) | Matched and unmatched objects in source order, with counts |
+![LogicRegex appears under Built-in with the Match regular expression action](docs/images/connector-search.png)
 
-Configure patterns from a trusted workflow definition. Treat filenames and metadata as untrusted. A timeout or malformed item must fail the action without returning a partial selection.
+## Compare three runs
 
-## Test the local runtime
+Each run uses the same **Text** value, `REPORT_20261229.csv`. Only the **Regular expression** changes.
+
+| Match | No match | Invalid pattern |
+| :--- | :--- | :--- |
+| ![REPORT pattern returns true](docs/images/match-true.png) | ![INVOICE pattern returns false](docs/images/match-false.png) | ![Unclosed character class returns BadRequest with code InvalidPattern](docs/images/invalid-pattern.png) |
+| `^REPORT_\d{8}\.csv$` | `^INVOICE_\d{8}\.csv$` | `[A-Z` |
+| `isMatch: true` | `isMatch: false` | `BadRequest` • `InvalidPattern` |
+
+A valid pattern produces a Boolean even when the filename fails the check. Use the **false** branch to skip the file. If the pattern is malformed, the action fails. Handle that failure separately and correct the pattern in the workflow definition.
+
+Enter a single backslash in the designer and double it in JSON. The eight digits check the filename format without validating a calendar date. Keep patterns in trusted workflow configuration and pass incoming filenames as data.
+
+## Try the sample
+
+The [MatchFile sample](examples/LogicApp/MatchFile/workflow.json) references the .NET 8 connector project directly. The sample and tests target .NET 10. For a list of files, call `matchRegex` once per filename in a loop. A dedicated `filterArray` action is planned.
 
 Use the SDK selected by `global.json`, Functions Core Tools 4.16.0 or later, Python 3.10+ and a running Azurite instance. Run these commands from the repository root in a fresh checkout. Substitute the Queue port you actually started. Blob and Table use 10000 and 10002.
 
