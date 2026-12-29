@@ -41,7 +41,7 @@ class SdkTests(unittest.TestCase):
             tfm = f"net{major}.0"
             project = root / "Probe.csproj"
             project.write_text(f"""<Project Sdk="Microsoft.NET.Sdk">
-                <PropertyGroup><PackageId>LogicRegex.Extensions</PackageId><TargetFramework>{tfm}</TargetFramework></PropertyGroup>
+                <PropertyGroup><AssemblyName>LogicRegex.Extensions</AssemblyName><TargetFramework>{tfm}</TargetFramework></PropertyGroup>
             </Project>""")
             dotnet("pack", "--output", "disabled")
             self.assertFalse(list(root.rglob("*.nupkg")))
