@@ -22,7 +22,56 @@ Each run uses the same **Text** value, `REPORT_20261229.csv`. Only the **Regular
 
 A valid pattern produces a Boolean even when the filename fails the check. Use the **false** branch to skip the file. If the pattern is malformed, the action fails. Handle that failure separately and correct the pattern in the workflow definition.
 
-Enter a single backslash in the designer and double it in JSON. The eight digits check the filename format without validating a calendar date. Keep patterns in trusted workflow configuration and pass incoming filenames as data.
+The eight digits check the filename format without validating a calendar date. Keep patterns in trusted workflow configuration and pass incoming filenames as data.
+
+## Code view
+
+This is the action object for `Match_filename` in a workflow definition. Set `connectionName` to the exact key under `serviceProviderConnections` in your `connections.json`. The sample uses `logicRegex`.
+
+```json
+{
+  "type": "ServiceProvider",
+  "inputs": {
+    "parameters": {
+      "text": "REPORT_20261229.csv",
+      "pattern": "^REPORT_\\d{8}\\.csv$"
+    },
+    "serviceProviderConfiguration": {
+      "connectionName": "logicRegex",
+      "operationId": "matchRegex",
+      "serviceProviderId": "/serviceProviders/logicRegex"
+    }
+  },
+  "runAfter": {}
+}
+```
+
+| Input | Type | Required | Description |
+| --- | --- | --- | --- |
+| `text` | String | Yes | The value to check, such as a filename. |
+| `pattern` | String | Yes | A .NET regular expression. Write each backslash as two backslashes in JSON. |
+| `caseSensitive` | Boolean | No | Defaults to `true`. Set to `false` to ignore case. |
+
+## Raw action outputs
+
+In run history, open **Match regular expression** and choose **Show raw outputs**. The example above returns this action output.
+
+```json
+{
+  "statusCode": "OK",
+  "body": {
+    "isMatch": true
+  }
+}
+```
+
+A valid pattern that misses the filename still returns `"OK"` with `isMatch` set to `false`. A malformed pattern such as `[A-Z` fails the action with `BadRequest` and error code `InvalidPattern`.
+
+After the action succeeds, use the Boolean directly in a **Condition**. Replace `Match_filename` with your action name.
+
+```text
+@body('Match_filename')?['isMatch']
+```
 
 ## Try the sample
 

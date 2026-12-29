@@ -12,17 +12,58 @@ In **Add an action**, search for `logicregex` and choose **Match regular express
 
 ![LogicRegex appears under Built-in with the Match regular expression action](https://raw.githubusercontent.com/AShakerQA/LogicRegex/ab32771b48cab5d9629195f6889cdf6f10a65ee3/docs/images/connector-search.png)
 
-## Match a filename
+## Code view
 
-Use a trusted pattern and pass incoming text as data. This JSON example escapes each backslash. In the designer, enter `^REPORT_\d{8}\.csv$` directly.
+This is the action object for `Match_filename` in a workflow definition. Set `connectionName` to the exact key under `serviceProviderConnections` in your `connections.json`. The sample uses `logicRegex`.
 
 ```json
-{"text":"REPORT_20261229.csv","pattern":"^REPORT_\\d{8}\\.csv$","caseSensitive":true}
+{
+  "type": "ServiceProvider",
+  "inputs": {
+    "parameters": {
+      "text": "REPORT_20261229.csv",
+      "pattern": "^REPORT_\\d{8}\\.csv$"
+    },
+    "serviceProviderConfiguration": {
+      "connectionName": "logicRegex",
+      "operationId": "matchRegex",
+      "serviceProviderId": "/serviceProviders/logicRegex"
+    }
+  },
+  "runAfter": {}
+}
+```
+
+| Input | Type | Required | Description |
+| --- | --- | --- | --- |
+| `text` | String | Yes | The value to check, such as a filename. |
+| `pattern` | String | Yes | A .NET regular expression. Write each backslash as two backslashes in JSON. |
+| `caseSensitive` | Boolean | No | Defaults to `true`. Set to `false` to ignore case. |
+
+## Raw action outputs
+
+In run history, open **Match regular expression** and choose **Show raw outputs**. The example above returns this action output.
+
+```json
+{
+  "statusCode": "OK",
+  "body": {
+    "isMatch": true
+  }
+}
+```
+
+A valid pattern that misses the filename still returns `"OK"` with `isMatch` set to `false`. A malformed pattern such as `[A-Z` fails the action with `BadRequest` and error code `InvalidPattern`.
+
+After the action succeeds, use the Boolean directly in a **Condition**. Replace `Match_filename` with your action name.
+
+```text
+@body('Match_filename')?['isMatch']
 ```
 
 ## Read the result
 
-These runs use the same filename. Branch on **Is match** for either successful result. A malformed pattern fails the action with code `InvalidPattern`.
+Each run uses the same filename with a different pattern.
 
 | Match | No match | Invalid pattern |
 | :--- | :--- | :--- |
