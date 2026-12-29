@@ -10,6 +10,46 @@ Once the connector is registered, choose **Add an action**, search for `logicreg
 
 ![LogicRegex appears under Built-in with the Match regular expression action](docs/images/connector-search.png)
 
+## Creating a connection
+
+LogicRegex runs inside the workflow host and requires no credentials. When the designer prompts you to create a connection, enter a connection name, set **Maximum text length** and select **Create**. Reuse the connection for actions that share the same limit.
+
+| Name | Key | Required | Type | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| **Maximum text length** | `maxTextLength` | True | integer | `65536` | Maximum length of each **Text** input in UTF-16 code units. Choose a value from 1 to 65,536. |
+
+### Configure connections.json
+
+For a new app, the sample uses the following `connections.json`. **For an existing app, add only the `logicRegex` entry inside `serviceProviderConnections`.** Preserve the other connections and top-level settings.
+
+```json
+{
+  "serviceProviderConnections": {
+    "logicRegex": {
+      "displayName": "LogicRegex",
+      "parameterSetName": "connectionString",
+      "parameterValues": {
+        "maxTextLength": "65536"
+      },
+      "serviceProvider": {
+        "id": "/serviceProviders/logicRegex"
+      }
+    }
+  },
+  "managedApiConnections": {}
+}
+```
+
+| Property | Purpose |
+| --- | --- |
+| `logicRegex` | Connection key. Use this exact name in the action’s `serviceProviderConfiguration.connectionName`. |
+| `displayName` | Label shown in the designer. |
+| `parameterSetName` | Use `connectionString` to select the connector’s parameter set. No connection string or secret is needed. |
+| `parameterValues.maxTextLength` | The runtime accepts an integer such as `65536` or a string of digits such as `"65536"`. |
+| `serviceProvider.id` | Use `/serviceProviders/logicRegex` to identify the registered provider. |
+
+A missing or invalid limit returns `InvalidInput`. For example, with a valid limit of `256`, a 257-unit text input returns `LimitExceeded`. The connector checks the length before running the regex.
+
 ## Match regular expression
 
 **Operation ID**  `matchRegex`
@@ -24,7 +64,7 @@ Checks whether a .NET regular expression matches any part of the supplied text. 
 | **Regular expression** | `pattern` | True | string | A non-empty .NET pattern of up to 1,024 UTF-16 code units. Use a trusted workflow setting. |
 | **Case sensitive** | `caseSensitive` | False | boolean | Defaults to `true`. Set to `false` to ignore case using invariant culture. |
 
-The connection’s **Maximum text length** (`maxTextLength`) sets the upper limit for **Text**. Choose an integer from 1 to 65,536 UTF-16 code units. The designer defaults to 65,536. The regex timeout is 250 ms.
+The connection limits the length of **Text**. The regex timeout is 250 ms.
 
 ### Returns
 
