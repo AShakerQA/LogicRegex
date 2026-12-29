@@ -177,12 +177,14 @@ An invalid pattern fails the action. For example, `[A-Z` leaves a character clas
 
 ## Compare three runs
 
-Each run uses the same filename with a different pattern.
+Each run checks `REPORT_20261229.csv` with a different pattern.
 
-| Match | No match | Invalid pattern |
-| :--- | :--- | :--- |
-| ![REPORT pattern returns true](https://raw.githubusercontent.com/AShakerQA/LogicRegex/68a1d97db20d79b677e29038d23190b813e8e457/docs/images/match-true.png) | ![INVOICE pattern returns false](https://raw.githubusercontent.com/AShakerQA/LogicRegex/68a1d97db20d79b677e29038d23190b813e8e457/docs/images/match-false.png) | ![Unclosed character class returns BadRequest with code InvalidPattern](https://raw.githubusercontent.com/AShakerQA/LogicRegex/68a1d97db20d79b677e29038d23190b813e8e457/docs/images/invalid-pattern.png) |
-| `^REPORT_\d{8}\.csv$` | `^INVOICE_\d{8}\.csv$` | `[A-Z` |
-| `isMatch: true` | `isMatch: false` | `BadRequest` • `InvalidPattern` |
+![Three Azure runs side by side showing a match, a non-match and an invalid pattern](https://raw.githubusercontent.com/AShakerQA/LogicRegex/77fcfad19fbe6c137c4e364f351ed121bca97ce1/docs/images/run-comparison.png)
+
+Open any run at full size.
+
+- [Match](https://raw.githubusercontent.com/AShakerQA/LogicRegex/77fcfad19fbe6c137c4e364f351ed121bca97ce1/docs/images/match-true.png) — `^REPORT_\d{8}\.csv$` returns `isMatch: true`.
+- [No match](https://raw.githubusercontent.com/AShakerQA/LogicRegex/77fcfad19fbe6c137c4e364f351ed121bca97ce1/docs/images/match-false.png) — `^INVOICE_\d{8}\.csv$` returns `isMatch: false`.
+- [Invalid pattern](https://raw.githubusercontent.com/AShakerQA/LogicRegex/77fcfad19fbe6c137c4e364f351ed121bca97ce1/docs/images/invalid-pattern.png) — `[A-Z` returns `BadRequest` with error code `InvalidPattern`.
 
 MIT. See LICENSE for terms.
