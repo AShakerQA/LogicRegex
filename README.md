@@ -1,12 +1,17 @@
 # LogicRegex
 
+[![NuGet](https://img.shields.io/nuget/vpre/LogicRegex.Extensions?color=blue)](https://www.nuget.org/packages/LogicRegex.Extensions)
+[![Downloads](https://img.shields.io/nuget/dt/LogicRegex.Extensions?color=brightgreen)](https://www.nuget.org/packages/LogicRegex.Extensions)
+[![Registration](https://github.com/AShakerQA/LogicRegex/actions/workflows/registration.yml/badge.svg?branch=main)](https://github.com/AShakerQA/LogicRegex/actions/workflows/registration.yml)
+[![License](https://img.shields.io/badge/license-MIT-purple)](https://github.com/AShakerQA/LogicRegex/blob/main/LICENSE)
+
 <img align="left" src="docs/images/logicregex.svg" width="64" height="64" alt="LogicRegex logo" />
 
 LogicRegex adds **Match regular expression** to the Azure Logic Apps Standard designer. Check a filename or other string inside the workflow host, then use **Is match** in a Condition. The action uses .NET regular expressions and requires no external matching service.
 
 <br clear="left" />
 
-**Preview · 0.1.0-preview.1 (unreleased)** · [Sample workflow](examples/LogicApp/MatchFile/workflow.json) · [Package and deployment guide](docs/preview.md)
+**[NuGet preview · 0.1.0-preview.1](https://www.nuget.org/packages/LogicRegex.Extensions/0.1.0-preview.1)** · [Sample workflow](examples/LogicApp/MatchFile/workflow.json) · [Package and deployment guide](docs/preview.md)
 
 ## Find the action
 
