@@ -177,13 +177,15 @@ An invalid pattern fails the action. For example, `[A-Z` leaves a character clas
 
 ## Compare three runs
 
-Each run uses the same **Text** value, `REPORT_20261229.csv`. Only the **Regular expression** changes.
+Each run checks `REPORT_20261229.csv` with a different pattern.
 
-| Match | No match | Invalid pattern |
-| :--- | :--- | :--- |
-| ![REPORT pattern returns true](docs/images/match-true.png) | ![INVOICE pattern returns false](docs/images/match-false.png) | ![Unclosed character class returns BadRequest with code InvalidPattern](docs/images/invalid-pattern.png) |
-| `^REPORT_\d{8}\.csv$` | `^INVOICE_\d{8}\.csv$` | `[A-Z` |
-| `isMatch: true` | `isMatch: false` | `BadRequest` • `InvalidPattern` |
+![Three Azure runs side by side showing a match, a non-match and an invalid pattern](docs/images/run-comparison.png)
+
+Open any run at full size.
+
+- [Match](docs/images/match-true.png) — `^REPORT_\d{8}\.csv$` returns `isMatch: true`.
+- [No match](docs/images/match-false.png) — `^INVOICE_\d{8}\.csv$` returns `isMatch: false`.
+- [Invalid pattern](docs/images/invalid-pattern.png) — `[A-Z` returns `BadRequest` with error code `InvalidPattern`.
 
 ## Try the sample
 
