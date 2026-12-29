@@ -12,17 +12,26 @@ In **Add an action**, search for `logicregex` and choose **Match regular express
 
 ![LogicRegex appears under Built-in with the Match regular expression action](https://raw.githubusercontent.com/AShakerQA/LogicRegex/ab32771b48cab5d9629195f6889cdf6f10a65ee3/docs/images/connector-search.png)
 
+## Action parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `text` | String | Yes | Text to check. An empty string is valid. The connection’s `maxTextLength` sets the limit, up to 65,536 characters. |
+| `pattern` | String | Yes | A non-empty .NET regular expression of up to 1,024 characters. Keep it in trusted workflow configuration. |
+| `caseSensitive` | Boolean | No | Defaults to `true`. Use `false` to ignore case. |
+
 ## Code view
 
-This is the action object for `Match_filename` in a workflow definition. Set `connectionName` to the exact key under `serviceProviderConnections` in your `connections.json`. The sample uses `logicRegex`.
+This action reads `text` from the HTTP trigger body. Use `Match_filename` as the action name and set `connectionName` to the key in your `connections.json` under `serviceProviderConnections`. The sample uses `logicRegex`.
 
 ```json
 {
   "type": "ServiceProvider",
   "inputs": {
     "parameters": {
-      "text": "REPORT_20261229.csv",
-      "pattern": "^REPORT_\\d{8}\\.csv$"
+      "text": "@triggerBody()?['text']",
+      "pattern": "^REPORT_\\d{8}\\.csv$",
+      "caseSensitive": true
     },
     "serviceProviderConfiguration": {
       "connectionName": "logicRegex",
@@ -34,15 +43,30 @@ This is the action object for `Match_filename` in a workflow definition. Set `co
 }
 ```
 
-| Input | Type | Required | Description |
-| --- | --- | --- | --- |
-| `text` | String | Yes | The value to check, such as a filename. |
-| `pattern` | String | Yes | A .NET regular expression. Write each backslash as two backslashes in JSON. |
-| `caseSensitive` | Boolean | No | Defaults to `true`. Set to `false` to ignore case. |
+In the designer, enter `^REPORT_\d{8}\.csv$` in **Regular expression**. In JSON, double each backslash as shown above.
+
+## Raw action inputs
+
+Send `{"text":"REPORT_20261229.csv"}` to the HTTP trigger. In run history, open **Match regular expression** and choose **Show raw inputs**. The trigger expression has resolved to the filename. The connector receives the following inputs.
+
+```json
+{
+  "serviceProviderConfiguration": {
+    "connectionName": "logicRegex",
+    "operationId": "matchRegex",
+    "serviceProviderId": "/serviceProviders/logicRegex"
+  },
+  "parameters": {
+    "text": "REPORT_20261229.csv",
+    "pattern": "^REPORT_\\d{8}\\.csv$",
+    "caseSensitive": true
+  }
+}
+```
 
 ## Raw action outputs
 
-In run history, open **Match regular expression** and choose **Show raw outputs**. The example above returns this action output.
+Choose **Show raw outputs** to see the action status and response body.
 
 ```json
 {
@@ -53,7 +77,12 @@ In run history, open **Match regular expression** and choose **Show raw outputs*
 }
 ```
 
-A valid pattern that misses the filename still returns `"OK"` with `isMatch` set to `false`. A malformed pattern such as `[A-Z` fails the action with `BadRequest` and error code `InvalidPattern`.
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `statusCode` | String | `OK` for both a match and a non-match. |
+| `body.isMatch` | Boolean | `true` when the pattern matches and `false` otherwise. Present on success. |
+| `body.error.code` | String | Error identifier on failure. For example, `[A-Z` produces `InvalidPattern` with status `BadRequest`. |
+| `body.error.message` | String | Guidance on correcting the error. |
 
 After the action succeeds, use the Boolean directly in a **Condition**. Replace `Match_filename` with your action name.
 
@@ -71,6 +100,6 @@ Each run uses the same filename with a different pattern.
 | `^REPORT_\d{8}\.csv$` | `^INVOICE_\d{8}\.csv$` | `[A-Z` |
 | `isMatch: true` | `isMatch: false` | `BadRequest` • `InvalidPattern` |
 
-Text is limited to 65,536 characters and patterns to 1,024. Matching has a 250 ms timeout.
+Matching has a 250 ms timeout.
 
 MIT. See LICENSE for terms.
