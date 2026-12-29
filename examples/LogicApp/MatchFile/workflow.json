@@ -1,0 +1,62 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "0.1.0.0",
+    "triggers": {
+      "manual": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": { "method": "POST", "schema": { "type": "object", "properties": {} } }
+      }
+    },
+    "actions": {
+      "Check_text": {
+        "type": "If",
+        "expression": "@equals(triggerBody()?['text'], string(triggerBody()?['text']))",
+        "actions": {
+          "Match_filename": {
+            "type": "ServiceProvider",
+            "inputs": {
+              "parameters": {
+                "text": "@triggerBody()?['text']",
+                "pattern": "^REPORT_[0-9]{8}\\.csv\\z",
+                "caseSensitive": true
+              },
+              "serviceProviderConfiguration": {
+                "connectionName": "logicRegex",
+                "operationId": "matchRegex",
+                "serviceProviderId": "/serviceProviders/logicRegex"
+              }
+            },
+            "runAfter": {}
+          },
+          "Return_match": {
+            "type": "Response",
+            "kind": "Http",
+            "inputs": { "statusCode": 200, "body": "@body('Match_filename')" },
+            "runAfter": { "Match_filename": ["Succeeded"] }
+          },
+          "Return_failure": {
+            "type": "Response",
+            "kind": "Http",
+            "inputs": { "statusCode": 500, "body": { "error": "MatchFailed" } },
+            "runAfter": { "Match_filename": ["Failed", "TimedOut"] }
+          }
+        },
+        "else": {
+          "actions": {
+            "Reject_missing_text": {
+              "type": "Response",
+              "kind": "Http",
+              "inputs": { "statusCode": 400, "body": { "error": "InvalidInput" } },
+              "runAfter": {}
+            }
+          }
+        },
+        "runAfter": {}
+      }
+    },
+    "outputs": {}
+  },
+  "kind": "Stateful"
+}
