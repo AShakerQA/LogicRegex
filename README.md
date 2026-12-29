@@ -1,6 +1,10 @@
 # LogicRegex
 
+<img align="left" src="docs/images/logicregex.png" width="64" height="64" alt="LogicRegex logo" />
+
 LogicRegex adds **Match regular expression** to the Azure Logic Apps Standard designer. Check a filename or other string inside the workflow host, then use **Is match** in a Condition. The action uses .NET regular expressions and requires no external matching service.
+
+<br clear="left" />
 
 **Preview · 0.1.0-preview.1 (unreleased)** · [Sample workflow](examples/LogicApp/MatchFile/workflow.json) · [Package and deployment guide](docs/preview.md)
 

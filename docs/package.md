@@ -1,5 +1,7 @@
 # LogicRegex.Extensions
 
+![LogicRegex logo](https://raw.githubusercontent.com/AShakerQA/LogicRegex/374b301fb8b60261f9ec9a1163747dfd1ad25905/docs/images/logicregex.png)
+
 **Match regular expression** checks a string inside an Azure Logic Apps Standard workflow. The preview connector targets .NET 8.
 
 ## Set up the action
