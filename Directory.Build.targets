@@ -8,7 +8,9 @@
            Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(Version)', '$(_LogicRegexVersionPattern)'))"
            Text="LogicRegex requires a 0.x.y project version." />
     <Error Code="LR002"
-           Condition="'$(IsPackable)' == 'true' and '$(PackageVersion)' != '$(Version)'"
-           Text="LogicRegex requires matching package and project versions." />
+           Condition="'$(IsPackable)' == 'true' and
+                      (('$(MSBuildProjectName)' == 'LogicRegex.Extensions' and '$(PackageVersion)' != '$(Version)-preview.1') or
+                       ('$(MSBuildProjectName)' != 'LogicRegex.Extensions' and '$(PackageVersion)' != '$(Version)'))"
+           Text="LogicRegex requires a matching package version with preview.1 for the extension." />
   </Target>
 </Project>

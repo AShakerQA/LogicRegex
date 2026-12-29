@@ -1,11 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageId>LogicRegex.Extensions</PackageId>
+    <PackageVersion>$(VersionPrefix)-preview.1</PackageVersion>
+    <Authors>AShakerQA</Authors>
+    <Description>Match strings with bounded .NET regular expressions in Azure Logic Apps Standard.</Description>
+    <PackageTags>azure;logicapps;standard;regex</PackageTags>
+    <RepositoryUrl>https://github.com/AShakerQA/LogicRegex</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../../docs/package.md" Pack="true" PackagePath="README.md" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <PackageReference Include="ICU4N.Resources" Version="$(ICU4NResourcesVersion)" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Azure.Workflows.WebJobs.Extension" Version="1.194.31" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.13" />

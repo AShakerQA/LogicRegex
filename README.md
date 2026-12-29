@@ -2,7 +2,7 @@
 
 A custom built-in connector in development for Azure Logic Apps Standard. The goal is to match strings and filter lists of file metadata in the workflow host using .NET regular expressions. No external matching service or file downloads are needed.
 
-**Development version 0.1.0** is unreleased. The [MatchFile sample](examples/LogicApp/MatchFile/workflow.json) references the connector project directly. Designer support is under test.
+**Development version 0.1.0** is unreleased. The [MatchFile sample](examples/LogicApp/MatchFile/workflow.json) references the connector project directly. See [preview packaging and staging](docs/preview.md) for the .NET 8 connector, clean NuGet consumer and experimental lightweight layout. The example and tests still target .NET 10.
 
 ## What a workflow will do
 

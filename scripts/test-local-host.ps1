@@ -1,7 +1,9 @@
+param([string]$HostDirectory)
 # Run inside an isolated Windows CI runner. Logs can include callback URLs, so keep them private.
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot '..'
 $output = Join-Path $root 'examples/LogicApp/bin/Debug/net10.0'
+if ($HostDirectory) { $output = $HostDirectory }
 $temp = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'logicregex-smoke')
 $emulator = "$env:ProgramFiles\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\Extensions\Microsoft\Azure Storage Emulator\azurite.exe"
 $arguments = @('--silent', '--disableTelemetry', '--queuePort', '11001')
