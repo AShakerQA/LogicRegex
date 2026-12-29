@@ -12,7 +12,7 @@ Use the Workflows SDK to generate startup registration, configure the service pr
 
 In **Add an action**, search for `logicregex` and choose **Match regular expression**.
 
-![LogicRegex appears under Built-in with the Match regular expression action](https://raw.githubusercontent.com/AShakerQA/LogicRegex/ab32771b48cab5d9629195f6889cdf6f10a65ee3/docs/images/connector-search.png)
+![LogicRegex appears under Built-in with the Match regular expression action](https://raw.githubusercontent.com/AShakerQA/LogicRegex/68a1d97db20d79b677e29038d23190b813e8e457/docs/images/connector-search.png)
 
 ## Creating a connection
 
@@ -181,7 +181,7 @@ Each run uses the same filename with a different pattern.
 
 | Match | No match | Invalid pattern |
 | :--- | :--- | :--- |
-| ![REPORT pattern returns true](https://raw.githubusercontent.com/AShakerQA/LogicRegex/ab32771b48cab5d9629195f6889cdf6f10a65ee3/docs/images/match-true.png) | ![INVOICE pattern returns false](https://raw.githubusercontent.com/AShakerQA/LogicRegex/ab32771b48cab5d9629195f6889cdf6f10a65ee3/docs/images/match-false.png) | ![Unclosed character class returns BadRequest with code InvalidPattern](https://raw.githubusercontent.com/AShakerQA/LogicRegex/ab32771b48cab5d9629195f6889cdf6f10a65ee3/docs/images/invalid-pattern.png) |
+| ![REPORT pattern returns true](https://raw.githubusercontent.com/AShakerQA/LogicRegex/68a1d97db20d79b677e29038d23190b813e8e457/docs/images/match-true.png) | ![INVOICE pattern returns false](https://raw.githubusercontent.com/AShakerQA/LogicRegex/68a1d97db20d79b677e29038d23190b813e8e457/docs/images/match-false.png) | ![Unclosed character class returns BadRequest with code InvalidPattern](https://raw.githubusercontent.com/AShakerQA/LogicRegex/68a1d97db20d79b677e29038d23190b813e8e457/docs/images/invalid-pattern.png) |
 | `^REPORT_\d{8}\.csv$` | `^INVOICE_\d{8}\.csv$` | `[A-Z` |
 | `isMatch: true` | `isMatch: false` | `BadRequest` • `InvalidPattern` |
 
