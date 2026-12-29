@@ -12,15 +12,35 @@ In **Add an action**, search for `logicregex` and choose **Match regular express
 
 ![LogicRegex appears under Built-in with the Match regular expression action](https://raw.githubusercontent.com/AShakerQA/LogicRegex/ab32771b48cab5d9629195f6889cdf6f10a65ee3/docs/images/connector-search.png)
 
-## Action parameters
+## Match regular expression
 
-| Parameter | Type | Required | Description |
+**Operation ID**  `matchRegex`
+
+Checks whether a .NET regular expression matches any part of the supplied text. For example, use `^REPORT_\d{8}\.csv$` to select report filenames with eight digits. The pattern checks the filename format without validating the date.
+
+### Parameters
+
+| Name | Key | Required | Type | Description |
+| --- | --- | --- | --- | --- |
+| **Text** | `text` | True | string | Text to check, such as a filename. An empty string is valid. |
+| **Regular expression** | `pattern` | True | string | A non-empty .NET pattern of up to 1,024 UTF-16 code units. Use a trusted workflow setting. |
+| **Case sensitive** | `caseSensitive` | False | boolean | Defaults to `true`. Set to `false` to ignore case using invariant culture. |
+
+The connection’s **Maximum text length** (`maxTextLength`) sets the upper limit for **Text**. Choose an integer from 1 to 65,536 UTF-16 code units. The designer defaults to 65,536. The regex timeout is 250 ms.
+
+### Returns
+
+| Name | Path | Type | Description |
 | --- | --- | --- | --- |
-| `text` | String | Yes | Text to check. An empty string is valid. The connection’s `maxTextLength` sets the limit, up to 65,536 characters. |
-| `pattern` | String | Yes | A non-empty .NET regular expression of up to 1,024 characters. Keep it in trusted workflow configuration. |
-| `caseSensitive` | Boolean | No | Defaults to `true`. Use `false` to ignore case. |
+| **Is match** | `body.isMatch` | boolean | `true` when the pattern matches, `false` when it does not. Both outcomes succeed with status `OK`. |
 
-## Code view
+In a **Condition**, select **Is match** from dynamic content or use the workflow expression below. Replace `Match_filename` with the action name in your workflow.
+
+```text
+@body('Match_filename')?['isMatch']
+```
+
+### Code view
 
 This action reads `text` from the HTTP trigger body. Use `Match_filename` as the action name and set `connectionName` to the key in your `connections.json` under `serviceProviderConnections`. The sample uses `logicRegex`.
 
@@ -45,7 +65,7 @@ This action reads `text` from the HTTP trigger body. Use `Match_filename` as the
 
 In the designer, enter `^REPORT_\d{8}\.csv$` in **Regular expression**. In JSON, double each backslash as shown above.
 
-## Raw action inputs
+### Raw inputs
 
 Send `{"text":"REPORT_20261229.csv"}` to the HTTP trigger. In run history, open **Match regular expression** and choose **Show raw inputs**. The trigger expression has resolved to the filename. The connector receives the following inputs.
 
@@ -64,7 +84,7 @@ Send `{"text":"REPORT_20261229.csv"}` to the HTTP trigger. In run history, open 
 }
 ```
 
-## Raw action outputs
+### Raw outputs
 
 Choose **Show raw outputs** to see the action status and response body.
 
@@ -77,20 +97,43 @@ Choose **Show raw outputs** to see the action status and response body.
 }
 ```
 
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `statusCode` | String | `OK` for both a match and a non-match. |
-| `body.isMatch` | Boolean | `true` when the pattern matches and `false` otherwise. Present on success. |
-| `body.error.code` | String | Error identifier on failure. For example, `[A-Z` produces `InvalidPattern` with status `BadRequest`. |
-| `body.error.message` | String | Guidance on correcting the error. |
+Changing the prefix in the pattern to `INVOICE_` produces this output for the same filename.
 
-After the action succeeds, use the Boolean directly in a **Condition**. Replace `Match_filename` with your action name.
-
-```text
-@body('Match_filename')?['isMatch']
+```json
+{
+  "statusCode": "OK",
+  "body": {
+    "isMatch": false
+  }
+}
 ```
 
-## Read the result
+### Errors
+
+An invalid pattern fails the action. For example, `[A-Z` leaves a character class open. Handle the failure separately from the **false** branch.
+
+```json
+{
+  "statusCode": "BadRequest",
+  "body": {
+    "error": {
+      "code": "InvalidPattern",
+      "message": "Correct the regular expression syntax."
+    }
+  }
+}
+```
+
+| Status | Error code (`body.error.code`) | Cause |
+| --- | --- | --- |
+| `BadRequest` | `InvalidInput` | A required value is missing, a parameter has the wrong type, the pattern is empty or the connection limit is invalid. |
+| `BadRequest` | `LimitExceeded` | The text or pattern exceeds its length limit. |
+| `BadRequest` | `InvalidPattern` | The regular expression has a syntax error. |
+| `BadRequest` | `MatchTimeout` | Matching exceeded the time limit. |
+| `BadRequest` | `OperationNotSupported` | The operation ID is unknown. |
+| `InternalServerError` | `InternalError` | An unexpected error interrupted matching. |
+
+## Compare three runs
 
 Each run uses the same filename with a different pattern.
 
@@ -99,7 +142,5 @@ Each run uses the same filename with a different pattern.
 | ![REPORT pattern returns true](https://raw.githubusercontent.com/AShakerQA/LogicRegex/ab32771b48cab5d9629195f6889cdf6f10a65ee3/docs/images/match-true.png) | ![INVOICE pattern returns false](https://raw.githubusercontent.com/AShakerQA/LogicRegex/ab32771b48cab5d9629195f6889cdf6f10a65ee3/docs/images/match-false.png) | ![Unclosed character class returns BadRequest with code InvalidPattern](https://raw.githubusercontent.com/AShakerQA/LogicRegex/ab32771b48cab5d9629195f6889cdf6f10a65ee3/docs/images/invalid-pattern.png) |
 | `^REPORT_\d{8}\.csv$` | `^INVOICE_\d{8}\.csv$` | `[A-Z` |
 | `isMatch: true` | `isMatch: false` | `BadRequest` • `InvalidPattern` |
-
-Matching has a 250 ms timeout.
 
 MIT. See LICENSE for terms.
