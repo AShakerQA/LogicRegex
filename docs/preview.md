@@ -58,13 +58,27 @@ the app, move the candidate aside, restore the original bin and recheck startup.
 
 ## Release boundary
 
-CI has read-only repository access. It never pushes packages. Check ownership,
-third-party licences, package ID availability and outstanding advisories before
-authorising a release. Compare package size and application ZIP size separately.
-For a future trusted publishing workflow, configure a NuGet.org policy bound to
-the owner, repository, exact workflow filename and protected release environment.
-Only a separately approved publish job should request id-token write permission.
-Pin actions by reviewed SHA, verify the approved commit and package SHA-256,
-exchange OIDC for a short-lived NuGet key and publish the reviewed artifact once.
-Do not expose publishing permissions to PR jobs. Roll back a package consumer
-by restoring its prior exact reference or project reference and redeploying.
+The [NuGet preview workflow](../.github/workflows/publish.yml) builds the existing
+`v0.1.0-preview.1` tag at `faaf77fe2b36a79839bb01bc23fdc0baa5b56cc2`.
+The tag predates the workflow. Dispatch from `main`. Pushing a tag or merging a
+PR cannot publish. A PR changing the workflow exercises the verification job.
+
+1. In Actions, select **NuGet preview** and run it on **main** with publication
+   unchecked. Review the package layout, dependency audit, cold starts and
+   SHA-256 summary. Download the artifact and hash the extracted .nupkg.
+2. Confirm package name availability, distribution rights and dependency
+   licences. Inspect the tagged package README and its rendered examples.
+3. To request a release, dispatch again with publication checked. Review
+   **this run's** package and digest before approving the nuget deployment.
+   Each run builds its own candidate. Reject the deployment on any mismatch.
+4. The protected job downloads that run's artifact by ID, compares SHA-256,
+   exchanges GitHub OIDC for a short-lived NuGet key and pushes once. The
+   policy binds AShakerQA/LogicRegex, publish.yml, nuget and LogicRegex.Extensions.
+   Only main can deploy and AShakerQA must approve. Self-review is enabled.
+5. Verify the indexed package from an empty cache using its exact version.
+   On failure check NuGet before retrying. Never overwrite an existing version.
+   Restore the previous exact reference or project reference and redeploy
+   affected consumers if needed.
+
+For a later release update the tag, reviewed commit, package filename and
+version checks together. Keep credentials out of verification jobs.

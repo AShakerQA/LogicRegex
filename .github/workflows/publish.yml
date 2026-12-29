@@ -1,0 +1,113 @@
+name: NuGet preview
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/publish.yml
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Request approval to publish LogicRegex.Extensions 0.1.0-preview.1
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE: LogicRegex.Extensions.0.1.0-preview.1.nupkg
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  verify:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      NUGET_PACKAGES: D:\nuget
+      FUNCTIONS_CORE_TOOLS_TELEMETRY_OPTOUT: '1'
+    outputs:
+      digest: ${{ steps.hash.outputs.digest }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/tags/v0.1.0-preview.1
+          persist-credentials: false
+      - name: Verify the reviewed release commit
+        run: |
+          if ((git rev-parse HEAD) -cne 'faaf77fe2b36a79839bb01bc23fdc0baa5b56cc2') {
+            throw 'Unexpected release commit'
+          }
+          python scripts/azurite.py 11001
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Test the connector
+        run: dotnet test tests/LogicRegex.Extensions.Tests -c Release --verbosity quiet
+      - name: Install verified local runtime tools
+        run: |
+          $archive = "$env:RUNNER_TEMP/func.zip"
+          $uri = "https://github.com/Azure/azure-functions-core-tools/releases/download/4.17.0/Azure.Functions.Cli.win-x64.4.17.0.zip"
+          Invoke-WebRequest -Uri $uri -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne 'ef359eabe676d72544d3a729949697266f4fc63a9fd5681093eb09199c9f339b') {
+            throw "Unexpected Core Tools checksum."
+          }
+          $tools = New-Item -ItemType Directory "$env:RUNNER_TEMP/core-tools"
+          tar.exe -xf $archive -C $tools.FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $tools.FullName | Out-File $env:GITHUB_PATH -Append
+          $emulator = "$env:ProgramFiles\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\Extensions\Microsoft\Azure Storage Emulator\azurite.exe"
+          if (-not (Test-Path $emulator)) {
+            npm install --prefix "$env:RUNNER_TEMP/emulator" --ignore-scripts --no-fund --no-audit azurite@3.35.0
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Pack once, check package contents and test a clean consumer across cold starts
+        run: ./scripts/test-preview.ps1
+      - name: Check direct and transitive dependencies
+        run: |
+          dotnet restore src/LogicRegex.Extensions/LogicRegex.Extensions.csproj --force -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low "-warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904,NU1905"
+          if ($LASTEXITCODE) { throw 'Resolve audit findings before publishing.' }
+      - name: Record the approved candidate
+        id: hash
+        run: |
+          $hash = (Get-FileHash "artifacts/preview/feed/$env:PACKAGE" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "digest=$hash" >> $env:GITHUB_OUTPUT
+          "### $env:PACKAGE" >> $env:GITHUB_STEP_SUMMARY
+          "Source commit $(git rev-parse HEAD)" >> $env:GITHUB_STEP_SUMMARY
+          "SHA-256 $hash" >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        id: upload
+        with:
+          name: preview-package
+          path: artifacts/preview/feed/${{ env.PACKAGE }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish && github.repository == 'AShakerQA/LogicRegex'
+    environment: nuget
+    concurrency: logicregex-nuget
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact }}
+          merge-multiple: true
+      - name: Verify the tested package before login
+        env:
+          DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          [[ "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$DIGEST" "$PACKAGE" | sha256sum --check --strict
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        id: login
+        with:
+          user: AShakerQA
+      - name: Push only the verified preview
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "$PACKAGE" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --no-symbols
