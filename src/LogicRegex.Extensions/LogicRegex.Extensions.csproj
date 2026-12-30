@@ -14,12 +14,14 @@
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>logicregex.png</PackageIcon>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../../docs/package.md" Pack="true" PackagePath="README.md" />
+    <None Include="../../docs/images/logicregex.png" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <PackageReference Include="ICU4N.Resources" Version="$(ICU4NResourcesVersion)" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Azure.Workflows.WebJobs.Extension" Version="1.194.31" />
