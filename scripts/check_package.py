@@ -8,6 +8,11 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "LogicRegex.Extensions"
+PREVIEW_ASSETS = {
+    "LICENSE": "LICENSE",
+    "README.md": "docs/package.md",
+    "logicregex.png": "docs/images/logicregex.png",
+}
 VERSION = re.compile(r"0\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 PROPERTIES = re.compile(r"package/services/metadata/core-properties/(?:nuget|[a-fA-F0-9]{32})\.psmdcp")
 
@@ -26,7 +31,7 @@ def check_package(path, tfm, *, preview=False):
     assembly = f"lib/{tfm}/{PACKAGE}.dll"
     required = {manifest, assembly, "_rels/.rels", "[Content_Types].xml"}
     if preview:
-        required.update({"LICENSE", "README.md"})
+        required.update(PREVIEW_ASSETS)
     allowed = required | {"README.md", "LICENSE"}
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
@@ -49,10 +54,10 @@ def check_package(path, tfm, *, preview=False):
         expected_fields = {"id": PACKAGE, "version": project_version()}
         if preview:
             expected_fields.update(version=project_version() + "-preview.1", license="MIT",
-                                   readme="README.md", authors="AShakerQA")
-            for asset, source in (("LICENSE", "LICENSE"), ("README.md", "docs/package.md")):
+                                   readme="README.md", icon="logicregex.png", authors="AShakerQA")
+            for asset, source in PREVIEW_ASSETS.items():
                 if archive.read(asset) != (ROOT / source).read_bytes():
-                    raise ValueError("Unexpected documentation content")
+                    raise ValueError(f"Unexpected content for {asset}")
             dependencies = metadata[0].findall("{*}dependencies/{*}group/{*}dependency")
             project = ET.parse(ROOT / "src" / PACKAGE / f"{PACKAGE}.csproj")
             refs = {r.get("Include"): r.get("Version") for r in project.findall(".//PackageReference")
